@@ -28,13 +28,13 @@ function addTask(text) {
   taskList.append(item);
   updateTaskCount();
 }
+let x = 5;
 taskForm.addEventListener('submit', (event) => {
   event.preventDefault();
   addTask(taskInput.value.trim());
   taskInput.value = '';
   taskInput.focus();
 });
-let taskCountValue = 0;
 clearButton.addEventListener('click', () => {
   taskList.replaceChildren();
   updateTaskCount();
