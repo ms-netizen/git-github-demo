@@ -1,191 +1,124 @@
-# مشروع شرح Git و GitHub
+# Express.js Form Project
 
-هذا المشروع مثال بسيط باستخدام HTML وCSS وJavaScript لتطبيق أوامر Git وGitHub عمليًا.
+A beginner-friendly Node.js project using Express.js that demonstrates form handling, server-side validation, and static file serving.
 
-## تحميل المشروع
+## Description
 
-```bash
-git clone https://github.com/ms-netizen/git-github-demo.git
-cd git-github-demo
-```
+This project shows how to create a simple web form with Express.js. It includes:
 
-## فحص حالة المشروع
+- An HTML form with client-side validation
+- Server-side validation for all form fields
+- Success and error response pages
+- Navigation between Home, About, and Contact pages
+- Clean, responsive styling with CSS
 
-```bash
-git status
-git branch
-git branch -a
-git remote -v
-```
+## Requirements
 
-## إنشاء Branch جديد
+- Node.js (version 14 or higher)
+- npm (comes with Node.js)
+- Express.js (installed via npm)
 
-إنشاء فرع والانتقال إليه مباشرة:
+## How to Install Dependencies
 
-```bash
-git switch -c feature/my-change
-```
-
-أو بالطريقة القديمة:
+Run the following command in the project folder:
 
 ```bash
-git checkout -b feature/my-change
+npm install
 ```
 
-عرض الفروع والانتقال بينها:
+This will install Express.js and create the `node_modules` folder.
+
+## How to Run the Project
+
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+2. Start the server:
+   ```bash
+   npm start
+   ```
+
+3. Open your browser and visit:
+   ```
+   http://localhost:3000
+   ```
+
+The server runs on port 3000 by default. You can set a custom port using the `PORT` environment variable:
 
 ```bash
-git branch
-git switch main
-git switch feature/my-change
+PORT=5000 npm start
 ```
 
-## تعديل الملفات وCommit
+## Available Routes
 
-بعد تعديل الملفات وحفظها:
+| Route | Method | Description |
+|-------|--------|-------------|
+| `/` | GET | Home page with the contact form |
+| `/about` | GET | About page with project information |
+| `/contact` | GET | Contact page with link to the form |
+| `/submit` | POST | Form submission endpoint with validation |
 
-```bash
-git status
-git add .
-git commit -m "Add my change"
+## Form Validation Rules
+
+All fields are required. The server validates the following:
+
+### Full Name
+- Must exist
+- Must contain at least 3 characters
+- Must not contain only spaces
+
+### Email
+- Must exist
+- Must have a valid email format (e.g., user@example.com)
+
+### Age
+- Must exist
+- Must be a valid number
+- Must be between 18 and 100
+
+### Message
+- Must exist
+- Must contain at least 10 characters
+- Must not contain only spaces
+
+## Example Valid Form Data
+
+```text
+Full Name: John Doe
+Email: john.doe@example.com
+Age: 25
+Message: This is a test message with enough characters.
 ```
 
-إضافة ملف محدد فقط:
+## Example Invalid Form Data
 
-```bash
-git add app.js
+```text
+Full Name: Jo              (too short - less than 3 characters)
+Email: not-an-email          (invalid email format)
+Age: 15                      (below minimum of 18)
+Message: Hi                  (too short - less than 10 characters)
 ```
 
-عرض سجل الـ Commits:
+## Project Structure
 
-```bash
-git log --oneline
+```
+project-folder/
+├── package.json
+├── server.js
+├── public/
+│   ├── index.html
+│   └── style.css
+└── views/
+    ├── success.html
+    └── error.html
 ```
 
-## Push رفع التعديلات إلى GitHub
+## Notes
 
-أول Push لفرع جديد:
-
-```bash
-git push -u origin feature/my-change
-```
-
-بعد ذلك يكفي:
-
-```bash
-git push
-```
-
-رفع فرع `main`:
-
-```bash
-git push origin main
-```
-
-## Pull تنزيل آخر التعديلات
-
-تنزيل آخر تعديلات الفرع الحالي:
-
-```bash
-git pull
-```
-
-تنزيل تعديلات فرع `main`:
-
-```bash
-git pull origin main
-```
-
-## Merge دمج Branch مع Branch آخر
-
-لدمج فرع `feature/my-change` داخل `main`:
-
-```bash
-git switch main
-git pull origin main
-git merge feature/my-change
-git push origin main
-```
-
-## Pull Request على GitHub
-
-1. ارفع الفرع إلى GitHub باستخدام `git push`.
-2. افتح مستودع GitHub.
-3. اختر **Pull requests** ثم **New pull request**.
-4. اجعل الفرع الأساسي `main` وفرع المقارنة `feature/my-change`.
-5. اضغط **Create pull request** ثم راجع التغييرات واضغط **Merge pull request**.
-
-## مقارنة التعديلات
-
-```bash
-git diff
-git diff HEAD
-```
-
-## التراجع عن التعديلات
-
-إلغاء إضافة ملف من Stage مع إبقاء التعديل:
-
-```bash
-git restore --staged app.js
-```
-
-إلغاء تعديل غير محفوظ في ملف:
-
-```bash
-git restore app.js
-```
-
-إلغاء تعديلات كل الملفات غير المحفوظة:
-
-```bash
-git restore .
-```
-
-> انتبه: أمر `git restore` قد يحذف تعديلاتك غير المحفوظة.
-
-## أوامر Remote
-
-```bash
-git remote -v
-git remote add origin https://github.com/USERNAME/REPOSITORY.git
-git remote set-url origin https://github.com/USERNAME/REPOSITORY.git
-git remote remove origin
-```
-
-## التسلسل الكامل للعمل
-
-```bash
-git pull origin main
-git switch -c feature/new-change
-
-# عدّل الملفات واحفظها
-
-git status
-git add .
-git commit -m "Add new change"
-git push -u origin feature/new-change
-```
-
-بعد مراجعة الفرع ودمجه:
-
-```bash
-git switch main
-git pull origin main
-git merge feature/new-change
-git push origin main
-```
-
-## الفرق بين أهم الأوامر
-
-| الأمر | الوظيفة |
-|---|---|
-| `git status` | معرفة حالة الملفات |
-| `git add` | تجهيز التعديلات للـ Commit |
-| `git commit` | حفظ التعديل محليًا |
-| `git push` | رفع التعديل إلى GitHub |
-| `git pull` | تنزيل آخر تعديل من GitHub |
-| `git branch` | إنشاء أو عرض الفروع |
-| `git switch` | الانتقال بين الفروع |
-| `git merge` | دمج فرع مع فرع آخر |
-| `git log` | عرض سجل التعديلات |
+- No database is used - form data is processed in memory only
+- No external frameworks beyond Express.js are required
+- The server handles errors gracefully and will not crash on invalid input
+- All text fields are trimmed before validation
+- Submitted values are displayed on the error page (excluding sensitive data)
