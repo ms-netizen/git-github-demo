@@ -16,11 +16,12 @@
 
     <h1>Express.js Form Project</h1>
     <p>This is a beginner-friendly Express.js project demonstrating form handling with server-side validation.</p>
+    <p class="session-info">Page visits in this session: {{SESSION_VISITS}}. Successful submissions: {{SESSION_SUBMISSIONS}}.</p>
 
     <form action="/submit" method="POST">
       <div class="form-group">
         <label for="fullName">Full Name <span class="required">*</span></label>
-        <input type="text" id="fullName" name="fullName" required minlength="3" maxlength="100" placeholder="Enter your full name">
+        <input type="text" id="fullName" name="fullName" required minlength="3" maxlength="100" placeholder="Enter your full name" value="{{REMEMBERED_NAME}}">
       </div>
 
       <div class="form-group">
@@ -36,6 +37,11 @@
       <div class="form-group">
         <label for="message">Message <span class="required">*</span></label>
         <textarea id="message" name="message" required minlength="10" maxlength="500" rows="5" placeholder="Enter your message (at least 10 characters)"></textarea>
+      </div>
+
+      <div class="form-group remember-name">
+        <input type="checkbox" id="rememberName" name="rememberName" value="yes">
+        <label for="rememberName">Remember my name on this browser for 7 days</label>
       </div>
 
       <button type="submit">Submit Form</button>

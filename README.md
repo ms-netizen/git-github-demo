@@ -28,6 +28,12 @@ npm install
 
 This will install Express.js and create the `node_modules` folder.
 
+## Sessions and Cookies
+
+- `express-session` stores page visits and successful form submissions on the server for the current browser session. The session cookie is `HttpOnly`, uses `SameSite=Lax`, and expires after 30 minutes.
+- Select **Remember my name** on the form to save the submitted name in an `HttpOnly` cookie for 7 days. The name is prefilled on your next visit. Leaving it unchecked removes the saved name cookie.
+- For local learning, the session uses Express's in-memory store and a development-only secret fallback. Before deploying, set a strong `SESSION_SECRET`, enable HTTPS, and configure a persistent session store.
+
 ## How to Run the Project
 
 1. Install dependencies:

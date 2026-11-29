@@ -1,10 +1,32 @@
 const express = require('express');
+const session = require('express-session');
+const cookieParser = require('cookie-parser');
+const fs = require('fs');
+const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 3000;
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+app.use(session({
+  name: 'student.sid',
+  secret: process.env.SESSION_SECRET || 'development-only-change-this-secret',
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 30 * 60 * 1000
+  }
+}));
 app.use(express.static('public'));
 app.get('/', (req, res) => {
-  res.sendFile(__dirname + '/public/index.html');
+  req.session.pageVisits = (req.session.pageVisits || 0) + 1;
+  const html = fs.readFileSync(path.join(__dirname, 'public/index.html'), 'utf8');
+  res.send(html
+    .replace(/\{\{REMEMBERED_NAME\}\}/g, escapeHtml(req.cookies.rememberedName || ''))
+    .replace('{{SESSION_SUBMISSIONS}}', String(req.session.submissions || 0))
+    .replace('{{SESSION_VISITS}}', String(req.session.pageVisits)));
 });
 
 app.get('/about', (req, res) => {
@@ -162,7 +184,23 @@ app.post('/submit', (req, res) => {
     const trimmedEmail = email.trim();
     const ageNum = Number(age);
     const trimmedMessage = message.trim();
-    return res.send(generateSuccessPage(trimmedName, trimmedEmail, ageNum, trimmedMessage));
+    if (req.body.rememberName === 'yes') {
+      res.cookie('rememberedName', trimmedName, {
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production'
+      });
+    } else {
+      res.clearCookie('rememberedName', {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production'
+      });
+    }
+
+    req.session.submissions = (req.session.submissions || 0) + 1;
+    return res.send(generateSuccessPage(trimmedName, trimmedEmail, ageNum, trimmedMessage, req.session.submissions));
   } catch (error) {
     console.error('Server error:', error);
     res.status(500).send(`
@@ -195,6 +233,16 @@ function isValidEmail(email) {
   return emailRegex.test(email);
 }
 
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[character]);
+}
+
 function generateErrorPage(errors) {
   const errorList = errors.map(err => `
     <li><strong>${err.field}:</strong> ${err.message}</li>
@@ -203,7 +251,7 @@ function generateErrorPage(errors) {
   const submittedValues = `
     <h3>Submitted Values:</h3>
     <ul>
-      ${errors.map(err => `<li><strong>${err.field}:</strong> ${err.value !== undefined && err.value !== null ? err.value : '(not provided)'}</li>`).join('')}
+      ${errors.map(err => `<li><strong>${escapeHtml(err.field)}:</strong> ${err.value !== undefined && err.value !== null ? escapeHtml(err.value) : '(not provided)'}</li>`).join('')}
     </ul>
   `;
 
@@ -236,7 +284,7 @@ function generateErrorPage(errors) {
   `;
 }
 
-function generateSuccessPage(name, email, age, message) {
+function generateSuccessPage(name, email, age, message, submissionCount) {
   return `
     <!DOCTYPE html>
     <html lang="en">
@@ -254,11 +302,12 @@ function generateSuccessPage(name, email, age, message) {
           <a href="/contact">Contact</a>
         </nav>
         <h1>Thank You!</h1>
-        <p>Thank you, <strong>${name}</strong>. Your form was submitted successfully.</p>
+        <p>Thank you, <strong>${escapeHtml(name)}</strong>. Your form was submitted successfully.</p>
+        <p>Successful submissions in this session: ${submissionCount}</p>
         <div class="submission-details">
-          <p><strong>Email:</strong> ${email}</p>
+          <p><strong>Email:</strong> ${escapeHtml(email)}</p>
           <p><strong>Age:</strong> ${age}</p>
-          <p><strong>Message:</strong> ${message}</p>
+          <p><strong>Message:</strong> ${escapeHtml(message)}</p>
         </div>
         <a href="/" class="back-link">← Back to Home</a>
       </div>

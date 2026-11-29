@@ -76,6 +76,27 @@ form {
   margin-bottom: 20px;
 }
 
+.session-info {
+  padding: 12px;
+  background: #eef5ff;
+  border-radius: 4px;
+}
+
+.remember-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.remember-name input {
+  width: auto;
+}
+
+.remember-name label {
+  margin: 0;
+  font-weight: normal;
+}
+
 label {
   display: block;
   margin-bottom: 8px;

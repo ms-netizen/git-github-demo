@@ -7,8 +7,15 @@
     "start": "node server.js"
   },
   "dependencies": {
-    "express": "^4.18.2"
+    "cookie-parser": "^1.4.7",
+    "express": "^4.18.2",
+    "express-session": "^1.19.0"
   },
-  "keywords": ["express", "node", "form", "validation"],
+  "keywords": [
+    "express",
+    "node",
+    "form",
+    "validation"
+  ],
   "author": "Beginner Express Project"
 }
